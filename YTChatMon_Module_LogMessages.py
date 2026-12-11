@@ -1,3 +1,5 @@
+"""Chat logging module that appends YouTube Live chat messages to a text file."""
+
 from logger import logger
 from YTChatMon_Submodule_ChatReader import chatreader
 from YTChatMon_Submodule_Configfile import readconfig, ConfigObject
@@ -15,6 +17,7 @@ LAST_MESSAGE = 0
 
 
 def log_message(message):
+    """Append a formatted chat message line to ``CONFIG.MESSAGE_LOGFILE``."""
     global LAST_MESSAGE
     global CONFIG
 
@@ -23,6 +26,7 @@ def log_message(message):
 
 
 def main():
+    """Load configuration, resolve stream ID, and start logging incoming chat messages."""
     global CONFIG
     global LOG
     global ARGS

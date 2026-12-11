@@ -1,3 +1,5 @@
+"""Main launcher that starts and supervises configured YTChatMon modules."""
+
 import subprocess
 from pathlib import Path
 from logger import logger, colors
@@ -14,6 +16,7 @@ MAIN_CONFIG_FILE = "YTChatMon.toml"
 
 
 def start_all_modules(streamid):
+    """Spawn all modules configured in ``MODULES.MODULE_LIST`` and wait for exit."""
     # todo - check if keys are in config
     # todo - check if executable exists
     # todo - check if exit_codes are OK
@@ -45,6 +48,7 @@ def start_all_modules(streamid):
 
 
 def main():
+    """Load configuration, resolve stream ID, and launch configured modules."""
     global CONFIG
     global LOG
     global ARGS

@@ -1,3 +1,5 @@
+"""Text-to-speech module that speaks YouTube Live chat messages via ``edge_tts`` and ``ffplay``."""
+
 from logger import logger
 from YTChatMon_Submodule_ChatReader import chatreader
 from YTChatMon_Submodule_Configfile import readconfig, ConfigObject
@@ -15,6 +17,8 @@ import subprocess
 
 @dataclass
 class User_Info:
+    """Persisted TTS voice and playback settings for a chat user."""
+
     name: str
     TTSname: str
     voice: str
@@ -40,6 +44,7 @@ MAIN_CONFIG_FILE = "YTChatMon.toml"
 
 
 def remove_duplicate_words(text, only_emojii=True):
+    """Collapse consecutive repeated tokens (emojis only or all words) into ``<count> <token>``."""
     #
     text = text.replace("::", ": :")  # make sure we have a space between emojii as space is the splitter
     tokens = text.split()
@@ -101,6 +106,7 @@ def test_remove_duplicate_words():
 
 
 def load_voicenames():
+    """Load and cache available voice identifiers from ``CONFIG.ENGLISH_VOICE_LIST``."""
     global ALLVOICES
     global ALLVOICES_CACHE
 
@@ -122,6 +128,7 @@ def load_voicenames():
 
 
 def generate_audio(TTStext="", TTSvoice="", TTSpitch="+0Hz", TTSrate="+0%", TTSvolume="+0%"):
+    """Synthesize speech audio bytes synchronously using ``edge_tts``."""
     async def generate_audio_async():
         communicate = edge_tts.Communicate(text=TTStext, voice=TTSvoice, pitch=TTSpitch, rate=TTSrate, volume=TTSvolume)
         audio = b""
@@ -137,6 +144,7 @@ def generate_audio(TTStext="", TTSvoice="", TTSpitch="+0Hz", TTSrate="+0%", TTSv
 
 
 def generate_and_play_audio(TTStext, TTSvoice="", TTSpitch="+0Hz", TTSrate="+0%", TTSvolume="+0%", presentation=None):
+    """Stream synthesized TTS audio (and optional presentation clip) directly to ``ffplay``."""
     if not TTStext.strip():
         return
 
@@ -173,6 +181,7 @@ def generate_and_play_audio(TTStext, TTSvoice="", TTSpitch="+0Hz", TTSrate="+0%"
 
 
 def save_users(data: dict[str, User_Info], path: Path):
+    """Serialize ``User_Info`` records to a TOML file at ``path``."""
     # Convert dataclass instances to dicts recursively
     # If your dataclass has nested dataclasses, use a recursive helper or dataclasses.asdict()
     serializable_data = {user_id: asdict(info) for user_id, info in data.items()}
@@ -182,6 +191,7 @@ def save_users(data: dict[str, User_Info], path: Path):
 
 
 def load_users(path: Path) -> dict[str, User_Info]:
+    """Load ``User_Info`` records from a TOML file, returning ``{}`` on failure."""
     # Use tomllib (binary mode) for reading if you only need data
     # Use tomlkit (text mode) if you need to preserve comments while editing
     try:
@@ -195,6 +205,7 @@ def load_users(path: Path) -> dict[str, User_Info]:
 
 
 def create_presentation(user_info: User_Info):
+    """Pre-generate and cache the ``'<TTSname>  says'`` audio clip for ``user_info``."""
     global USER_PRESENTATION
     presentation_text: str = f"{user_info.TTSname}  says"
     USER_PRESENTATION[user_info.name] = generate_audio(
@@ -208,6 +219,7 @@ def create_presentation(user_info: User_Info):
 
 # check is _CHATUSER_CPNFIG_FILE exists
 def read_TTSuserconfig():
+    """Load persisted user configurations, reserve their voices, and cache presentations."""
     global USERS
     global USER_PRESENTATION
     if os.path.isfile(CONFIG.CHATUSER_CONFIG_FILE):  # pyright: ignore[reportOptionalMemberAccess]
@@ -229,6 +241,7 @@ def read_TTSuserconfig():
 
 
 def cache_beep():
+    """Load the configured beep sound file into memory."""
     # pregenerate beep
     global BEEP_AUDIO
     with open(CONFIG.BEEP_SOUND, "rb") as f:  # pyright: ignore[reportOptionalMemberAccess]
@@ -236,7 +249,7 @@ def cache_beep():
 
 
 def play_audio(audio_byte_stream):
-
+    """Play raw audio bytes synchronously through ``ffplay``."""
     process = subprocess.Popen(
         [
             "ffplay",
@@ -258,6 +271,7 @@ def play_audio(audio_byte_stream):
 
 
 def get_author_info(author_name) -> User_Info:
+    """Return ``User_Info`` for ``author_name``, creating and persisting defaults on first sight."""
     global USERS
     global ALLVOICES
     global ALL_CONFIG
@@ -304,6 +318,7 @@ def get_author_info(author_name) -> User_Info:
 
 
 def check_beep():
+    """Play a notification beep if silence has exceeded ``CONFIG.BEEP_RESET_DELAY``."""
     global LASTTIME
     newtime = time.perf_counter()
     if newtime - LASTTIME > CONFIG.BEEP_RESET_DELAY:  # pyright: ignore[reportOptionalMemberAccess]
@@ -313,6 +328,7 @@ def check_beep():
 
 
 def TTSmessage(message):
+    """Handle an incoming chat message by announcing the speaker if needed and playing TTS."""
     global LASTUSER
     global CONFIG
     global LASTTIME
@@ -352,6 +368,7 @@ def TTSmessage(message):
 
 
 def main():
+    """Initialize TTSbot configuration, voices, users, beep audio, and start chat polling."""
     global CONFIG
     global USERS
     global LOG

@@ -1,3 +1,5 @@
+"""Logging setup helpers for YTChatMon modules and submodules."""
+
 import logging
 
 DEBUG = logging.DEBUG
@@ -10,6 +12,7 @@ Logger = logging.Logger
 
 
 def get_logger(logger_name: str, level=DEBUG, log_filename: str = "") -> logging.Logger:
+    """Create and configure a file-backed ``logging.Logger`` instance."""
     # Create logger
     logger = logging.getLogger(logger_name)
     logger.setLevel(level)

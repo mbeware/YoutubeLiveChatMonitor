@@ -1,3 +1,5 @@
+"""TOML configuration loader and attribute-accessible dictionary wrapper."""
+
 from pathlib import Path
 import tomlkit
 
@@ -16,6 +18,7 @@ class ConfigObject(dict):
 
 
 def config2object(config):
+    """Recursively convert nested dictionaries into ``ConfigObject`` instances."""
     if isinstance(config, dict):
         result = ConfigObject()
         for key, value in config.items():
@@ -26,6 +29,7 @@ def config2object(config):
 
 
 def readconfig(config_filename: str):
+    """Read a TOML config file and return its contents as a ``ConfigObject``."""
     config_path = Path(config_filename)
 
     if not config_path.exists():

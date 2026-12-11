@@ -1,5 +1,6 @@
 [MODULES]
-MODULE_LIST = ["TTSbot","LogMessages"]
+MODULE_LIST = ["TTSbot"]
+#MODULE_LIST = ["TTSbot","LogMessages"]
 
 [GLOBAL]
 STREAMID="wXxDFWgvTpw"
@@ -54,7 +55,13 @@ COMMAND_MESSAGE = "Enabled"
 [BotCommander]
 CommanderList = ["TTSbot","ActionBot"]
 
-[ActionBot]
+[Commander_TTSbot]
 ACTIONBOT_LOG = "actionbot.log"
 COMMAND_PREFIX = ":maple_leaf:"
 
+[Commander_TTSbot_commands]
+MuteMe=MuteUser
+UnmuteMe=UnmuteUser
+ChangeMyVoice=ChangeMyVoice
+SpeakAll=SpeakAll
+SpeakPrefix=SpeakPrefix
